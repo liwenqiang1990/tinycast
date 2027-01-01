@@ -3,6 +3,8 @@ enum SettingsTab: CaseIterable, Identifiable {
         appleShortcuts,
         fallbacks, clipboard, snippets, fileSearch, windowManagement, navigation, notes, calendar, emoji,
         dictation, ai, quickActions, extensions, permissions, backup, about
+
+    static var allCases: [Self] { SettingsSection.allCases.flatMap(\.tabs) }
     /// The case, never an index: a selectable `List` flattens section and row IDs together.
     var id: Self { self }
 
