@@ -1,5 +1,5 @@
 name: macOS 15 build
-run-name: SequoiaCast 0.12.11 build · ${{ github.run_number }}
+run-name: SequoiaCast 0.19.1 build · ${{ github.run_number }}
 on:
   workflow_dispatch:
 permissions:
@@ -10,7 +10,7 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,7 +53,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: SequoiaCast-0.12.11-macos15-arm64
+          name: SequoiaCast-0.19.1-macos15-arm64
           path: dist/
           if-no-files-found: error
           retention-days: 14
@@ -68,7 +68,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./Scripts/run-tests.sh 2>&1 | tee diagnostics/tests.log
+          xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -configuration Debug -destination "platform=macOS,arch=arm64" -derivedDataPath "$RUNNER_TEMP/DebugData" CODE_SIGNING_ALLOWED=NO 2>&1 | tee diagnostics/tests.log
           ./Scripts/lint.sh 2>&1 | tee diagnostics/lint.log
       - name: Upload diagnostics
         if: always()

@@ -2,21 +2,24 @@ import Foundation
 import Network
 
 @MainActor
+@Observable
 final class OpenCodeMCPBridge {
     private let session: AIToolSession
     private let event: (AIStreamEvent) -> Void
     private let failure: (String) -> Void
     private let bearer = UUID().uuidString + UUID().uuidString
     private let server = "tinycast_" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
-    private var listener: NWListener?
-    private var connections: [UUID: NWConnection] = [:]
-    private var tasks: [UUID: Task<Void, Never>] = [:]
-    private var ready: CheckedContinuation<UInt16, Error>?
-    private var stopped = false
-    private var calls = 0
-    private var spent = 0
-    private var invoking = false
+    @ObservationIgnored private var listener: NWListener?
+    @ObservationIgnored private var connections: [UUID: NWConnection] = [:]
+    @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
+    @ObservationIgnored private var ready: CheckedContinuation<UInt16, Error>?
+    @ObservationIgnored private var stopped = false
+    @ObservationIgnored private var calls = 0
+    @ObservationIgnored private var spent = 0
+    @ObservationIgnored private var invoking = false
     private var waiting: [CheckedContinuation<Void, Error>] = []
+
+    var waitingCalls: Int { waiting.count }
 
     init(
         session: AIToolSession, event: @escaping (AIStreamEvent) -> Void,
